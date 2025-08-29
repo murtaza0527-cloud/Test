@@ -1,0 +1,66 @@
+-- Create a ScreenGui
+local player = game.Players.LocalPlayer
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "MyHub"
+screenGui.Parent = player:WaitForChild("PlayerGui")
+
+-- Create a Frame
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0.5, -100, 0.5, -50)
+frame.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+frame.Parent = screenGui
+
+-- Create a Title Label
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "My Hub"
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.SourceSansBold
+title.TextSize = 24
+title.Parent = frame
+
+-- Create a Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(0.8, 0, 0, 40)
+button.Position = UDim2.new(0.1, 0, 0.5, -20)
+button.BackgroundColor3 = Color3.fromRGB(100, 100, 255)
+button.Text = "Press Me"
+button.TextColor3 = Color3.fromRGB(255, 255, 255)
+button.Font = Enum.Font.SourceSans
+button.TextSize = 20
+button.Parent = frame
+
+-- Function to move forward if in ragdoll
+local function moveForwardWhileRagdoll(character)
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        local root = character:FindFirstChild("HumanoidRootPart")
+        if root then
+            -- Only move forward if humanoid is FallingDown
+            if humanoid:GetState() == Enum.HumanoidStateType.FallingDown then
+                -- Move slightly forward in the direction character is facing
+                root.CFrame = root.CFrame + root.CFrame.LookVector * 2
+            end
+        end
+    end
+end
+
+-- Button functionality
+button.MouseButton1Click:Connect(function()
+    print("[+] Working!") -- console output
+    local character = player.Character or player.CharacterAdded:Wait()
+    local humanoid = character:FindFirstChildOfClass("Humanoid")
+    if humanoid then
+        humanoid:ChangeState(Enum.HumanoidStateType.FallingDown)
+    end
+    
+    -- Move the character slightly forward while in ragdoll every 0.1 sec
+    spawn(function()
+        while humanoid and humanoid:GetState() == Enum.HumanoidStateType.FallingDown do
+            moveForwardWhileRagdoll(character)
+            wait(0.1)
+        end
+    end)
+end)
